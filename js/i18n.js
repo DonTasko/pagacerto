@@ -26,6 +26,9 @@
     'Não foi possível carregar o leitor de imagens.': 'Could not load the image reader.', 'Não foi possível abrir a imagem.': 'Could not open the image.', 'Não foi possível ler a imagem.': 'Could not read the image.',
     'Não foi possível ler o PDF.': 'Could not read the PDF.', 'O PDF é demasiado grande (máximo 15 MB).': 'The PDF is too large (15 MB maximum).',
     'Importação cancelada: o PDF tem palavra-passe.': 'Import cancelled: the PDF is password-protected.', 'Este ficheiro não parece ser um PDF válido.': 'This file does not look like a valid PDF.',
+    // --- prestações seguintes
+    'Criar também as prestações seguintes ({a} a {b})': 'Also create the following instalments ({a} to {b})',
+    'Cada prestação fica individual, com o mesmo valor, e pode editar a referência de cada uma.': 'Each instalment is separate, with the same amount, and you can edit the reference of each one.',
     // --- importação em lote
     'Vários documentos (email, ZIP)': 'Several documents (email, ZIP)',
     'Importar vários documentos': 'Import several documents',

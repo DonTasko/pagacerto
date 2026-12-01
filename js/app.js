@@ -651,6 +651,8 @@
       p = M.emptyPayment();
     }
     const cats = await R.categories.list();
+    // Prestação já com seguintes criadas (mesmo plano)? Então não se oferece criar de novo.
+    const hasNext = !!(existingId && p.planId && (await R.payments.list()).some(x => x.planId === p.planId && x.installmentNo > p.installmentNo));
     const low = k => conf[k] === 'low';
     const isInst = !!(p.installmentNo && p.installmentTotal);
     const ptype = M.paymentTypeOf(p);
@@ -726,6 +728,11 @@
             <span>${t('de')}</span>
             <input id="f-inst-total" type="number" min="1" inputmode="numeric" placeholder="12" value="${p.installmentTotal || ''}">
           </div>
+          <div id="inst-rest-box" style="display:none">
+            <label class="check"><input type="checkbox" id="f-inst-rest" ${existingId ? '' : 'checked'}> <span id="inst-rest-label"></span></label>
+            <select id="f-inst-every">${Object.keys(EVERY_LABEL).map(k => `<option value="${k}">${EVERY_LABEL[k]}</option>`).join('')}</select>
+            <div class="hint" style="color:var(--muted)">${t('Cada prestação fica individual, com o mesmo valor, e pode editar a referência de cada uma.')}</div>
+          </div>
         </div>
 
         <label class="check"><input type="checkbox" id="f-remind" ${(p.remindDays || []).length ? 'checked' : ''}> ${t('Criar lembrete')}</label>
@@ -735,7 +742,15 @@
       </form>`, { noFab: true });
 
     const inst = document.getElementById('f-inst');
-    inst.addEventListener('change', () => { document.getElementById('inst-box').style.display = inst.checked ? '' : 'none'; });
+    const syncRest = () => {
+      const no = parseInt(document.getElementById('f-inst-no').value, 10), total = parseInt(document.getElementById('f-inst-total').value, 10);
+      const ok = inst.checked && !hasNext && no >= 1 && total > no && total <= 240;
+      document.getElementById('inst-rest-box').style.display = ok ? '' : 'none';
+      if (ok) document.getElementById('inst-rest-label').textContent = t('Criar também as prestações seguintes ({a} a {b})', { a: no + 1, b: total });
+    };
+    inst.addEventListener('change', () => { document.getElementById('inst-box').style.display = inst.checked ? '' : 'none'; syncRest(); });
+    ['f-inst-no', 'f-inst-total'].forEach(id => document.getElementById(id).addEventListener('input', syncRest));
+    syncRest();
 
     // O tipo decide que campos aparecem: Multibanco = entidade + referência; Estado = só referência (15 dígitos).
     const typeSel = document.getElementById('f-type');
@@ -821,7 +836,21 @@
       out.installmentNo = null; out.installmentTotal = null;
       await R.payments.saveMany(M.generateRecurring(out, recFreq, RECUR_TARGET, recCustom));
     } else {
-      await R.payments.save(out);
+      const restBox = document.getElementById('inst-rest-box');
+      if (isInst && restBox && restBox.style.display !== 'none' && document.getElementById('f-inst-rest').checked) {
+        // Prestação 5/60 isolada: cria também a 6/60 ... 60/60, uma por período.
+        const every = +v('f-inst-every');
+        out.planId = out.planId || M.newId();
+        const rest = M.generateInstallments({
+          planId: out.planId, issuer: out.issuer, amountCents: cents, firstDate: M.addMonths(due, every), count: instTotal - instNo,
+          everyMonths: every, paymentType: type, entity, iban, category: out.category, description: out.description,
+          notes: out.notes, remindDays: remind
+        });
+        rest.forEach((x, i) => { x.installmentNo = instNo + 1 + i; x.installmentTotal = instTotal; });
+        await R.payments.saveMany([out].concat(rest));
+      } else {
+        await R.payments.save(out);
+      }
     }
     if (entity) await R.entities.remember(entity, out.issuer); // aprende "12345 = EDP"
     draft = null;

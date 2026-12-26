@@ -29,6 +29,9 @@
     // --- prestações seguintes
     'Criar também as prestações seguintes ({a} a {b})': 'Also create the following instalments ({a} to {b})',
     'Cada prestação fica individual, com o mesmo valor, e pode editar a referência de cada uma.': 'Each instalment is separate, with the same amount, and you can edit the reference of each one.',
+    'Aplicar as alterações a todas as prestações por pagar deste plano ({n})': 'Apply the changes to all unpaid instalments in this plan ({n})',
+    'Muda nome, valor, categoria, notas e lembretes de todas. Se mudar a data, as outras acompanham. Se mudar o número total, as que sobram ou faltam são removidas ou criadas. A referência de cada prestação não muda.': 'Changes name, amount, category, notes and reminders of all of them. If you change the date, the others follow. If you change the total number, extra ones are removed and missing ones are created. Each instalment keeps its own reference.',
+    'Vão ser removidas {n} prestações por pagar que ficam fora do novo total. Continuar?': '{n} unpaid instalments outside the new total will be removed. Continue?',
     // --- importação em lote
     'Vários documentos (email, ZIP)': 'Several documents (email, ZIP)',
     'Importar vários documentos': 'Import several documents',

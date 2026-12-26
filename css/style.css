@@ -155,3 +155,6 @@ input[type=search] { -webkit-appearance: none; appearance: none; }
 @media (max-width: 420px) { .brow-grid { grid-template-columns: 1fr; } }
 .brow:has(> a[data-action="batch-edit"]) { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
 .brow:has(> a[data-action="batch-edit"]) .brow-head { flex: 1; min-width: 0; margin: 0; }
+
+/* app Android: o conteúdo começa abaixo da barra de estado (setas do calendário ficavam sob o relógio) */
+.native main { padding-top: max(env(safe-area-inset-top), 44px); }

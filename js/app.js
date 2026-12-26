@@ -5,6 +5,8 @@
   'use strict';
   const P = window.PagaParser, M = window.PagaModels, R = window.PagaRepo, S = window.PagaSync, N = window.PagaNotify, Pdf = window.PagaPdf;
   const $app = document.getElementById('app');
+  // Na app Android o conteúdo vai por baixo da barra de estado: afasta o topo (ver .native em style.css).
+  try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('native'); } catch (e) { /* web */ }
   const I = window.PagaI18n;
   const t = (k, p) => I.t(k, p);
   document.documentElement.lang = I.lang() === 'en' ? 'en' : 'pt-PT';
@@ -652,7 +654,9 @@
     }
     const cats = await R.categories.list();
     // Prestação já com seguintes criadas (mesmo plano)? Então não se oferece criar de novo.
-    const hasNext = !!(existingId && p.planId && (await R.payments.list()).some(x => x.planId === p.planId && x.installmentNo > p.installmentNo));
+    const planGroup = existingId && p.planId ? (await R.payments.list()).filter(x => x.planId === p.planId) : [];
+    const hasNext = planGroup.some(x => x.installmentNo > p.installmentNo);
+    const planOthers = planGroup.filter(x => x.id !== p.id && x.status !== 'paid').length;
     const low = k => conf[k] === 'low';
     const isInst = !!(p.installmentNo && p.installmentTotal);
     const ptype = M.paymentTypeOf(p);
@@ -733,6 +737,8 @@
             <select id="f-inst-every">${Object.keys(EVERY_LABEL).map(k => `<option value="${k}">${EVERY_LABEL[k]}</option>`).join('')}</select>
             <div class="hint" style="color:var(--muted)">${t('Cada prestação fica individual, com o mesmo valor, e pode editar a referência de cada uma.')}</div>
           </div>
+          ${planGroup.length > 1 ? `<label class="check" style="margin-top:12px"><input type="checkbox" id="f-plan-all" checked> ${t('Aplicar as alterações a todas as prestações por pagar deste plano ({n})', { n: planOthers })}</label>
+          <div class="hint" style="color:var(--muted)">${t('Muda nome, valor, categoria, notas e lembretes de todas. Se mudar a data, as outras acompanham. Se mudar o número total, as que sobram ou faltam são removidas ou criadas. A referência de cada prestação não muda.')}</div>` : ''}
         </div>
 
         <label class="check"><input type="checkbox" id="f-remind" ${(p.remindDays || []).length ? 'checked' : ''}> ${t('Criar lembrete')}</label>
@@ -744,7 +750,7 @@
     const inst = document.getElementById('f-inst');
     const syncRest = () => {
       const no = parseInt(document.getElementById('f-inst-no').value, 10), total = parseInt(document.getElementById('f-inst-total').value, 10);
-      const ok = inst.checked && !hasNext && no >= 1 && total > no && total <= 240;
+      const ok = inst.checked && !hasNext && !planGroup.length && no >= 1 && total > no && total <= 240;
       document.getElementById('inst-rest-box').style.display = ok ? '' : 'none';
       if (ok) document.getElementById('inst-rest-label').textContent = t('Criar também as prestações seguintes ({a} a {b})', { a: no + 1, b: total });
     };
@@ -824,7 +830,40 @@
     });
     delete out.sample;
 
-    if (rep === 'plan') {
+    const planAllBox = document.getElementById('f-plan-all');
+    if (existing && isInst && base.planId && planAllBox && planAllBox.checked) {
+      // Corrigir uma prestação corrige o plano todo (as já pagas só mudam de numeração).
+      const group = (await R.payments.list()).filter(x => x.planId === base.planId && x.id !== base.id)
+        .sort((a, b) => a.installmentNo - b.installmentNo);
+      const all = group.concat([out]).sort((a, b) => a.installmentNo - b.installmentNo);
+      const monthsOf = d => +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1);
+      let every = 1;
+      if (all.length > 1) { const x = all[0], y = all[1]; every = Math.max(1, Math.round((monthsOf(y.dueDate) - monthsOf(x.dueDate)) / Math.max(1, y.installmentNo - x.installmentNo))); }
+      const delta = instNo - base.installmentNo;
+      const dateMoved = due !== base.dueDate;
+      const shared = { issuer: out.issuer, paymentType: type, amountCents: cents, entity, iban, category: out.category, description: out.description, notes: out.notes, remindDays: remind };
+      group.forEach(x => {
+        x.installmentNo += delta; x.installmentTotal = instTotal;
+        if (x.status !== 'paid') {
+          Object.assign(x, shared);
+          if (dateMoved) x.dueDate = M.addMonths(due, (x.installmentNo - instNo) * every);
+        }
+      });
+      const gone = group.filter(x => x.status !== 'paid' && (x.installmentNo > instTotal || x.installmentNo < 1));
+      const keep = group.filter(x => !gone.includes(x));
+      const have = new Set(keep.concat([out]).map(x => x.installmentNo));
+      const last = keep.concat([out]).sort((a, b) => b.installmentNo - a.installmentNo)[0];
+      const fresh = [];
+      for (let n = last.installmentNo + 1; n <= instTotal; n++) {
+        if (have.has(n)) continue;
+        const x = M.generateInstallments({ planId: base.planId, issuer: out.issuer, amountCents: cents, firstDate: M.addMonths(last.dueDate, (n - last.installmentNo) * every), count: 1, paymentType: type, entity, iban, category: out.category, description: out.description, notes: out.notes, remindDays: remind })[0];
+        x.installmentNo = n; x.installmentTotal = instTotal; fresh.push(x);
+      }
+      out.installmentTotal = instTotal;
+      if (gone.length && !confirm(t('Vão ser removidas {n} prestações por pagar que ficam fora do novo total. Continuar?', { n: gone.length }))) return;
+      await R.payments.saveMany(keep.concat([out], fresh));
+      if (gone.length) await R.payments.removeMany(gone.map(x => x.id));
+    } else if (rep === 'plan') {
       const list = M.generateInstallments({
         issuer: out.issuer, amountCents: cents, firstDate: due, count: planN, everyMonths: +v('f-plan-every'),
         paymentType: type, entity, reference, iban, category: out.category, description: out.description,

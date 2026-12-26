@@ -32,6 +32,9 @@
     'Aplicar as alterações a todas as prestações por pagar deste plano ({n})': 'Apply the changes to all unpaid instalments in this plan ({n})',
     'Muda nome, valor, categoria, notas e lembretes de todas. Se mudar a data, as outras acompanham. Se mudar o número total, as que sobram ou faltam são removidas ou criadas. A referência de cada prestação não muda.': 'Changes name, amount, category, notes and reminders of all of them. If you change the date, the others follow. If you change the total number, extra ones are removed and missing ones are created. Each instalment keeps its own reference.',
     'Vão ser removidas {n} prestações por pagar que ficam fora do novo total. Continuar?': '{n} unpaid instalments outside the new total will be removed. Continue?',
+    'Só foram lidos os primeiros 40 ficheiros.': 'Only the first 40 files were read.',
+    'Alguns ficheiros são demasiado grandes e foram ignorados.': 'Some files were too large and were skipped.',
+    'Não foi possível ler os ficheiros partilhados.': 'Could not read the shared files.',
     // --- importação em lote
     'Vários documentos (email, ZIP)': 'Several documents (email, ZIP)',
     'Importar vários documentos': 'Import several documents',

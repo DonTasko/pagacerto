@@ -385,6 +385,19 @@
     const cap = window.Capacitor;
     if (!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.PagaShare)) return false;
     const r = await cap.Plugins.PagaShare.take();
+    if (r && (r.files || r.filesError)) { // vários ficheiros / imagem / email / ZIP partilhados com a app
+      await R.settings.set('onboarded', true);
+      if (r.files && r.files.length) {
+        const files = r.files.map(f => new File([b64ToBytes(f.data)], f.name || 'ficheiro', { type: f.type || '' }));
+        if (files.length === 1 && fileKind(files[0].name, files[0].type) === 'img' && window.PagaOcr) await importImage(files[0]);
+        else await runBatch(files);
+        if (r.filesError && batch) { batch.notes.push(t(r.filesError)); if (location.hash === '#/batch' && !batch.busy) render(); }
+      } else {
+        draft = { payment: M.emptyPayment(), confidence: {}, warnings: [r.filesError], fromParse: false };
+        if (location.hash === '#/new') render(); else location.hash = '#/new';
+      }
+      return true;
+    }
     if (r && (r.pdf || r.pdfError)) {
       await R.settings.set('onboarded', true);
       if (r.pdfError) { draft = { payment: M.emptyPayment(), confidence: {}, warnings: [r.pdfError], fromParse: false }; if (location.hash === '#/new') render(); else location.hash = '#/new'; }

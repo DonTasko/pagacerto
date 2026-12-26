@@ -1030,7 +1030,7 @@
         : `<button class="btn secondary" data-action="sample">${t('Carregar dados de exemplo')}</button>`}
       <h2>${t('Dados')}</h2>
       <button class="btn danger" data-action="wipe">${t('Apagar todos os dados')}</button>
-      <p class="muted" style="margin-top:18px">PagaCerto · ${t('versão 0.7 (versão gratuita)')}</p>`);
+      <p class="muted" style="margin-top:18px">PagaCerto · ${t('versão 1.3 (versão gratuita)')}</p>`);
   }
 
 

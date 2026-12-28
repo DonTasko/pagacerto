@@ -62,7 +62,7 @@
     'Foram lidos {n} documentos, {ok} prontos. Confira os valores antes de registar.': '{n} documents read, {ok} ready. Check the values before registering.',
     'Registar {n} pagamentos · {total}': 'Register {n} payments · {total}',
     // --- navegação
-    'Início': 'Home', 'Calendário': 'Calendar', 'Pagamentos': 'Payments', 'Histórico': 'History', 'Definições': 'Settings', 'Novo pagamento': 'New payment', 'Sem nome': 'No name',
+    'Início': 'Home', 'Calendário': 'Calendar', 'Pagamentos': 'Payments', 'Histórico': 'History', 'Definições': 'Settings', 'Novo pagamento': 'New payment', 'Sem nome': 'No name', 'Pagamentos em atraso': 'Overdue payments', '{n} pagamento em atraso': '{n} overdue payment', '{n} pagamentos em atraso': '{n} overdue payments',
     // --- onboarding / início
     'Não volte a esquecer um pagamento.': 'Never forget a payment again.', 'Receba a fatura': 'Receive the bill', 'Partilhe com o PagaCerto': 'Share it with PagaCerto', 'Nós ajudamos a criar o lembrete': 'We help you set up the reminder',
     'Os seus dados ficam só neste telemóvel. Não pedimos acesso ao seu email nem ao seu banco.': 'Your data stays on this phone only. We never ask for access to your email or your bank.',

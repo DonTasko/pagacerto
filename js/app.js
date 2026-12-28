@@ -262,8 +262,8 @@
     return { n: sel.length, cents: sel.reduce((s, r) => s + (r.p.amountCents || 0), 0) };
   };
 
-  const batchMsgHtml = r => r.err ? `<span style="color:#c0392b">${esc(r.err)}</span>`
-    : r.dup ? `<span style="color:#9a5a00">${esc(r.dup)}</span>` : `<span style="color:#157a41">✓ ${t('Pronto a registar')}</span>`;
+  const batchMsgHtml = r => r.err ? `<span style="color:var(--red)">${esc(r.err)}</span>`
+    : r.dup ? `<span style="color:var(--orange-ink)">${esc(r.dup)}</span>` : `<span style="color:var(--green-ink)">✓ ${t('Pronto a registar')}</span>`;
 
   function batchRowHtml(r, i) {
     const p = r.p;
@@ -451,7 +451,7 @@
     const s = n >= 10000 ? Math.round(n / 1000) + 'k' : String(n);
     return I.lang() === 'en' ? '€' + s : s + ' €';
   };
-  const CAT_COLORS = ['#2f6fdb', '#1f9d55', '#e8890c', '#8a5cd6', '#14a3b8', '#d64545'];
+  const CAT_COLORS = ['#154533', '#c4883a', '#c0392f', '#3b6a85', '#8a9a5b', '#8b6b9a'];
 
   function donutSvg(s) {
     const R = 38, C = 2 * Math.PI * R;
@@ -539,7 +539,7 @@
     const next7 = open.filter(p => { const d = M.diffDays(p.dueDate, today); return d >= 0 && d <= 7; });
 
     let alerts = '';
-    if (overdue.length) alerts += `<div class="alert red">🔴 ${t(overdue.length === 1 ? 'Tem {n} pagamento em atraso: {names}.' : 'Tem {n} pagamentos em atraso: {names}.', { n: overdue.length, names: esc(overdue.slice(0, 3).map(p => p.issuer || t('Sem nome')).join(', ')) + (overdue.length > 3 ? '…' : '') })}</div>`;
+    if (overdue.length) alerts += `<div class="hero"><div class="hero-t">${t('Pagamentos em atraso')}</div><div class="hero-v">${M.formatEUR(overdueTotal)}</div><div class="muted">${t(overdue.length === 1 ? '{n} pagamento em atraso' : '{n} pagamentos em atraso', { n: overdue.length })}</div></div>`;
     if (next7.length) alerts += `<div class="alert">⚠️ ${t('Pagamentos próximos')}<br><span style="font-weight:400">${t(next7.length === 1 ? 'Tem {n} pagamento nos próximos 7 dias.' : 'Tem {n} pagamentos nos próximos 7 dias.', { n: next7.length })}</span></div>`;
 
     const upcoming = open.filter(p => M.diffDays(p.dueDate, today) <= 30);

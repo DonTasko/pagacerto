@@ -413,13 +413,70 @@
   }
   window.PagaApp = { handleSharedText, checkNativeShare };
 
+
+  // ---------- ícones e ilustração (SVG próprio, sem dependências) ----------
+  const ICON_PATHS = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+    chart: '<path d="M5 20V11M12 20V5M19 20v-7"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+    bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    drop: '<path d="M12 3.5c3.5 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>',
+    shield: '<path d="M12 3l7 3v5.500c0 4.500-3 7.500-7 9.500-4-2-7-5-7-9.500V6z"/>',
+    bank: '<path d="M3 9.500L12 4l9 5.500M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+    doc: '<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    car: '<path d="M4 15l1.500-5a2 2 0 0 1 1.900-1.400h9.200A2 2 0 0 1 18.500 10L20 15v3h-3v-1.500H7V18H4z"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',
+    heart: '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>'
+  };
+  function icon(name) {
+    return `<svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.doc}</svg>`;
+  }
+  function iconFor(p) {
+    const x = ((p.issuer || '') + ' ' + (p.category || '') + ' ' + (p.description || '')).toLowerCase();
+    const has = re => re.test(x);
+    if (has(/renda|casa|habita|condom[ií]nio|imi\b|cr[eé]dito habita/)) return 'home';
+    if (has(/edp|endesa|iberdrola|galp|luz|eletric|electric|el[eé]tric|g[aá]s\b/)) return 'bolt';
+    if (has(/[aá]gua|epal|sanea/)) return 'drop';
+    if (has(/nos\b|vodafone|meo\b|nowo|telem[oó]vel|telefone|internet|fibra|telecom/)) return 'phone';
+    if (has(/seguro|fidelidade|tranquilidade|ageas|allianz/)) return 'shield';
+    if (has(/cart[aã]o|visa|mastercard|cetelem|santander|bicredit|cr[eé]dito|empr[eé]stimo|banco/)) return 'bank';
+    if (has(/carro|auto|iuc|via verde|combust|ve[ií]culo|leasing/)) return 'car';
+    if (has(/tv|netflix|spotify|hbo|disney|stream|subscri/)) return 'tv';
+    if (has(/sa[uú]de|m[eé]dic|farm[aá]cia|cl[ií]nica/)) return 'heart';
+    if (has(/\bat\b|autoridade tribut|finan[cç]as|segurança social|seguran[cç]a social|iva|irs|irc|imposto/)) return 'doc';
+    return 'doc';
+  }
+  // Ilustração original: fatura em papel com moeda de euro, nos verdes do tema
+  function illustration() {
+    return `<svg class="illus" viewBox="0 0 140 120" aria-hidden="true">
+      <ellipse cx="70" cy="108" rx="52" ry="7" fill="var(--brand)" opacity=".10"/>
+      <path d="M30 100V30a8 8 0 0 1 8-8h50a8 8 0 0 1 8 8v70l-9-5-8 5-8-5-8 5-8-5-8 5-8-5z" fill="var(--brand)"/>
+      <path d="M40 100V34a8 8 0 0 1 8-8h50a8 8 0 0 1 8 8v66l-9-5-8 5-8-5-8 5-8-5-8 5-8-5z" fill="var(--paper)" stroke="var(--brand)" stroke-width="2"/>
+      <rect x="54" y="40" width="30" height="5" rx="2.500" fill="var(--brand)" opacity=".35"/>
+      <rect x="54" y="52" width="40" height="5" rx="2.500" fill="var(--brand)" opacity=".2"/>
+      <rect x="54" y="64" width="24" height="5" rx="2.500" fill="var(--brand)" opacity=".2"/>
+      <circle cx="68" cy="86" r="1.600" fill="var(--brand)"/><circle cx="78" cy="86" r="1.600" fill="var(--brand)"/>
+      <path d="M69 90q4 3 8 0" fill="none" stroke="var(--brand)" stroke-width="1.500" stroke-linecap="round"/>
+      <circle cx="104" cy="84" r="19" fill="var(--brand)"/>
+      <circle cx="104" cy="84" r="14.500" fill="none" stroke="var(--paper)" stroke-width="1.200" opacity=".5"/>
+      <text x="104" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="var(--paper)">€</text>
+      <path d="M112 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--brand)" opacity=".45"/>
+    </svg>`;
+  }
+  function pageHead(title, sub) {
+    return `<div class="phead"><div class="phead-t"><h1>${title}</h1>${sub ? `<p class="muted">${sub}</p>` : ''}</div>${illustration()}</div>`;
+  }
+
   // ---------- peças de UI ----------
   function layout(active, inner, opts) {
     opts = opts || {};
     const nav = [
-      ['#/', t('Início'), '🏠', 'home'], ['#/calendar', t('Calendário'), '📅', 'calendar'],
-      ['#/payments', t('Pagamentos'), '💳', 'payments'], ['#/history', t('Histórico'), '📊', 'history'],
-      ['#/settings', t('Definições'), '⚙️', 'settings']
+      ['#/', t('Início'), icon('home'), 'home'], ['#/calendar', t('Calendário'), icon('calendar'), 'calendar'],
+      ['#/payments', t('Pagamentos'), icon('card'), 'payments'], ['#/history', t('Histórico'), icon('chart'), 'history'],
+      ['#/settings', t('Definições'), icon('settings'), 'settings']
     ].map(([href, label, ic, key]) =>
       `<a href="${href}" class="${key === active ? 'active' : ''}"><span class="ic">${ic}</span>${label}</a>`).join('');
     return `<main>${inner}</main>${opts.noFab ? '' : `<a class="fab" href="#/new" aria-label="${t('Novo pagamento')}">+</a>`}<nav class="bottom">${nav}</nav>`;
@@ -433,7 +490,7 @@
   function paymentItem(p, today) {
     const inst = M.installmentLabel(p);
     return `<a class="item card" href="#/p/${esc(p.id)}"><div class="row">
-      <span class="dot ${dotFor(p, today)}"></span>
+      <span class="tile ${dotFor(p, today)}">${icon(iconFor(p))}</span>
       <div class="grow"><div class="title">${esc(p.issuer || t('Sem nome'))}</div>
         <div class="sub">${inst ? esc(inst) + ' · ' : ''}${M.formatDate(p.dueDate)}</div></div>
       <div class="amount">${M.formatEUR(p.amountCents)}</div></div></a>`;
@@ -539,7 +596,7 @@
     const next7 = open.filter(p => { const d = M.diffDays(p.dueDate, today); return d >= 0 && d <= 7; });
 
     let alerts = '';
-    if (overdue.length) alerts += `<div class="hero"><div class="hero-t">${t('Pagamentos em atraso')}</div><div class="hero-v">${M.formatEUR(overdueTotal)}</div><div class="muted">${t(overdue.length === 1 ? '{n} pagamento em atraso' : '{n} pagamentos em atraso', { n: overdue.length })}</div></div>`;
+    const homeHead = overdue.length ? `<div class="hero"><div class="hero-t">${t('Pagamentos em atraso')}</div><div class="hero-v">${M.formatEUR(overdueTotal)}</div><div class="muted">${t(overdue.length === 1 ? '{n} pagamento em atraso' : '{n} pagamentos em atraso', { n: overdue.length })}</div></div>` : `<h1>${greeting}</h1><p class="muted">${t('O que tem para pagar')}</p>`;
     if (next7.length) alerts += `<div class="alert">⚠️ ${t('Pagamentos próximos')}<br><span style="font-weight:400">${t(next7.length === 1 ? 'Tem {n} pagamento nos próximos 7 dias.' : 'Tem {n} pagamentos nos próximos 7 dias.', { n: next7.length })}</span></div>`;
 
     const upcoming = open.filter(p => M.diffDays(p.dueDate, today) <= 30);
@@ -555,7 +612,7 @@
     if (upcoming.length > shown.length) listHtml += `<a class="btn secondary small" href="#/payments">${t('Ver todos')}</a>`;
 
     $app.innerHTML = layout('home', `
-      <h1>${greeting}</h1><p class="muted">${t('O que tem para pagar')}</p>
+      <div class="phead"><div class="phead-t">${homeHead}</div>${illustration()}</div>
       ${alerts}
       ${dashboardHtml(list, today)}
       <h2>${t('Próximos pagamentos')}</h2>${listHtml}`);
@@ -581,7 +638,7 @@
     payList = await R.payments.list();
     const chip = (key, label) => `<button class="chip ${listFilter === key ? 'active' : ''}" data-action="filter" data-arg="${key}">${label}</button>`;
     $app.innerHTML = layout('payments', `
-      <h1>${t('Pagamentos')}</h1>
+      ${pageHead(t('Pagamentos'))}
       <input type="search" data-bind="pay-q" placeholder="${esc(t('Pesquisar: Vodafone, 120, Prestação 3…'))}" value="${esc(payQ)}" style="margin-top:12px">
       <div class="chips" style="margin:12px 0">${chip('open', t('Por pagar'))}${chip('paid', t('Pagos'))}${chip('all', t('Todos'))}</div>
       <div id="pay-body">${paymentsBody()}</div>`);
@@ -717,7 +774,7 @@
 
     $app.innerHTML = layout('payments', `
       <a href="#/${existingId ? 'p/' + esc(existingId) : ''}" class="muted" data-action="cancel">← ${t('Cancelar')}</a>
-      <h1 style="margin-top:8px">${existingId ? t('Editar pagamento') : t('Novo pagamento')}</h1>
+      ${pageHead(existingId ? t('Editar pagamento') : t('Novo pagamento'))}
       ${paste}${found}${warn}
       <div id="form-error" role="alert"></div>
       <form id="pay-form" novalidate>
@@ -979,7 +1036,7 @@
     const chip = (key, label) => `<button class="chip ${hist.status === key ? 'active' : ''}" data-action="hstatus" data-arg="${key}">${label}</button>`;
     const sel = (bind, all, cur, opts) => `<select data-bind="${bind}"><option value="">${all}</option>${opts.map(([val, label]) => `<option value="${esc(val)}" ${val === cur ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
     $app.innerHTML = layout('history', `
-      <h1>${t('Histórico')}</h1>
+      ${pageHead(t('Histórico'))}
       <input type="search" data-bind="hist-q" placeholder="${esc(t('Pesquisar em todos os pagamentos…'))}" value="${esc(hist.q)}" style="margin-top:12px">
       <div class="chips" style="margin:12px 0">${chip('all', t('Todos'))}${chip('paid', t('Pagos'))}${chip('pending', t('Pendentes'))}${chip('overdue', t('Em atraso'))}</div>
       <div class="filters">

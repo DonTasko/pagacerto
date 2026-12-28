@@ -1,7 +1,7 @@
 :root {
   /* tema "editorial": creme quente, verde-escuro, títulos em serifa */
   --bg: #f4efe8; --card: #fbf8f3; --field: #efe8dd; --text: #1c2b24; --muted: #6b726b; --line: #e2d9ca;
-  --brand: #154533; --on-brand: #fff; --brand-bg: #dfe9e0;
+  --paper: #f6efe1; --brand: #154533; --on-brand: #fff; --brand-bg: #dfe9e0;
   --green: #1f6b4a; --orange: #b9791f; --red: #c0392f; --blue: #3b6a85;
   --green-bg: #dde9df; --orange-bg: #f4e9d3; --red-bg: #f8e0dd; --blue-bg: #dde8ee;
   --green-ink: #174f37; --orange-ink: #7a4d0b; --red-ink: #8f2a22; --blue-ink: #274f66;
@@ -12,7 +12,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #131a16; --card: #1b2420; --field: #232e29; --text: #ece6da; --muted: #9aa39b; --line: #2c3832;
-    --brand: #8fcaa8; --on-brand: #0f2219; --brand-bg: #24362d;
+    --paper: #1b2420; --brand: #8fcaa8; --on-brand: #0f2219; --brand-bg: #24362d;
     --green: #7cc29a; --orange: #e0a95a; --red: #ef7b70; --blue: #84b2cc;
     --green-bg: #213329; --orange-bg: #382d1a; --red-bg: #3a2220; --blue-bg: #1f2e38;
     --green-ink: #a6dbbd; --orange-ink: #efc88d; --red-ink: #f3a59d; --blue-ink: #a9cde0;
@@ -215,3 +215,16 @@ nav.bottom a.active { background: var(--brand-bg); color: var(--brand); }
 .hero { margin: 4px 0 14px; }
 .hero-t { font-family: var(--serif); font-size: 22px; font-weight: 600; }
 .hero-v { font-family: var(--serif); font-size: 40px; font-weight: 600; color: var(--red); line-height: 1.1; margin: 2px 0; font-variant-numeric: tabular-nums; }
+
+.phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.phead-t { flex: 1; min-width: 0; }
+.phead-t h1 { margin-top: 6px; }
+.illus { width: 104px; height: auto; flex: none; margin: -4px -4px 0 0; }
+.hero { margin: 0; }
+.hero-t { font-size: 24px; line-height: 1.1; }
+.svgi { width: 22px; height: 22px; display: block; }
+nav.bottom a .ic { display: grid; place-items: center; height: 24px; }
+.tile { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; background: var(--field); color: var(--brand); }
+.tile.overdue { background: var(--red-bg); color: var(--red); }
+.tile.paid { background: var(--green-bg); color: var(--green); }
+.tile.pending, .tile.recurring { background: var(--field); color: var(--brand); }
